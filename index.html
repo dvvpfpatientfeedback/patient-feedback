@@ -64,7 +64,8 @@ fieldset{border:0;padding:0;margin:0;grid-column:1/-1}
 .mic{background:var(--sky);border-radius:12px;padding:14px 16px;justify-content:space-between}
 #saved{background:#dff3e4;border-radius:12px;padding:12px 16px;justify-content:space-between;margin-bottom:20px}
 .pick.big span{padding:14px 22px;font-size:19px}.go{font-size:20px;padding:13px 40px}
-#recent{margin-top:14px}#recent button{border:0;border-radius:9px;background:var(--sky);color:var(--blue);font-weight:700;padding:10px 18px}#recent button.x{background:none;color:var(--soft);font-weight:400;padding:10px 6px}
+#recent{max-width:460px;margin-top:6px}#recent>div{display:flex;gap:6px;margin-top:6px}
+#recent button{border:0;border-radius:9px;background:var(--sky);color:var(--blue);font-weight:700;padding:11px 16px;min-height:50px}#recent .n{flex:1;text-align:left}#recent .n small{font-weight:400;font-size:15px;color:var(--soft)}#recent .x{background:none;color:var(--soft);font-weight:400;font-size:15px;padding:0 8px}
 #wards button{border:0;border-radius:9px;background:var(--sky);color:var(--blue);font-weight:700;padding:6px 14px}
 .same{border:0;background:none;color:var(--blue);font-weight:700;padding:6px 0;text-decoration:underline}
 form.s1>*:not(#who1),form:not(.s1)>#who1{display:none}
@@ -74,10 +75,10 @@ form.s1>*:not(#who1),form:not(.s1)>#who1{display:none}
 <section id="v-new">
 <p id="saved" class="bar" role="status" hidden><span></span></p>
 <form id="f" novalidate autocomplete="off">
-<div class="full" id="who1"><h2>Who is taking feedback?</h2><p class="note">No login needed. Tap your role and add your name.</p>
-<div id="recent" class="pick"></div>
-<fieldset style="margin-top:16px"><legend>I am</legend><div class="pick big" id="role"></div></fieldset>
-<label style="display:block;margin:16px 0;max-width:420px">My name<input id="by" name="by" autocomplete="off"></label>
+<div class="full" id="who1"><h2>Who is taking feedback?</h2><p class="note">No login needed. Type the first letter of your name. If you have used this device before, your name will appear.</p>
+<label style="display:block;margin:16px 0 0;max-width:460px">My name<input id="by" name="by" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="recent"></label>
+<div id="recent"></div>
+<fieldset style="margin:18px 0"><legend>I am</legend><div class="pick big" id="role"></div></fieldset>
 <p class="err" id="werr" role="alert"></p>
 <button class="btn red go" id="whook" type="button">Next</button></div>
 <div class="full bar mic" id="who2"><p>Feedback by <b id="whot"></b></p><button class="btn alt" id="whoch" type="button">Change person</button></div>
@@ -111,12 +112,17 @@ form.s1>*:not(#who1),form:not(.s1)>#who1{display:none}
 .resp dd{margin:0;font-weight:700;text-align:right}
 .clip{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-bottom:12px}
 audio{height:40px;max-width:100%}
+.per{margin:14px 0;min-height:48px}.per #plab{font-size:20px;text-align:center;flex:0 1 auto;min-width:150px}
+input.s{height:46px;border:1.5px solid #8b8794;border-radius:9px;padding:0 10px;background:#fff}
 select.s{height:46px;border:1.5px solid #8b8794;border-radius:9px;padding:0 10px;background:#fff}
 </style>
 <section id="v-pin" hidden><h2>Staff in charge</h2><p style="margin:6px 0 16px">Enter the PIN to open this page.</p>
 <form id="pf" style="display:block;max-width:320px"><label>PIN<input id="pin" type="password" inputmode="numeric" autocomplete="off"></label><p class="err" id="perr" role="alert" style="min-height:28px"></p><button class="btn" id="pgo">Open</button></form></section>
 <section id="v-results" hidden>
-<div class="bar" style="justify-content:space-between"><h2>Results</h2><div class="bar"><select class="s" id="rper" aria-label="Period"><option value="month">This month</option><option value="3">Last 3 months</option><option value="year">This academic year</option><option value="all">All</option></select><select class="s" id="rdept" aria-label="Department"></select><button class="btn alt" id="csv">Download for Excel</button></div></div>
+<div class="bar" style="justify-content:space-between"><h2>Results</h2><div class="bar"><select class="s" id="rper" aria-label="Report type"><option value="day">Daily</option><option value="week">Weekly</option><option value="month" selected>Monthly</option><option value="year">Yearly (July to June)</option><option value="dates">Choose dates</option><option value="all">All records</option></select><select class="s" id="rdept" aria-label="Department"></select></div></div>
+<div class="bar per"><button class="btn alt" id="pprev" aria-label="Earlier">&#9664;</button><b id="plab"></b><button class="btn alt" id="pnext" aria-label="Later">&#9654;</button>
+<span id="pdates" class="bar" hidden><label>From <input class="s" type="date" id="pfrom"></label><label>To <input class="s" type="date" id="pto"></label></span></div>
+<div class="bar"><button class="btn" id="word">Word report</button><button class="btn" id="pdf">PDF report</button><button class="btn alt" id="csv">Excel: full patient data</button></div>
 <p id="rmsg" class="note" role="status" style="margin-top:10px"></p>
 <div class="top" id="top"></div>
 <div style="background:var(--sky);border-radius:12px;padding:16px 18px;margin-bottom:28px"><h3 style="margin-bottom:10px">Patient voice recordings</h3><div id="clips"></div></div>
@@ -180,6 +186,11 @@ select.s{height:46px;border:1.5px solid #8b8794;border-radius:9px;padding:0 10px
 <div id="end" hidden><svg viewBox="0 0 24 24" width="150" fill="#0c3c86"><path d="M12 1a11 11 0 1 0 0 22 11 11 0 0 0 0-22zm-2 16.500-5-5 2-2 3 3 7-7 2 2z"/></svg><h1>धन्यवाद</h1><p id="endt" style="font-size:22px"></p><button class="btn" id="done">Staff: finish</button></div>
 </div>
 
+<style>
+#rep{display:none}
+@media print{@page{size:A4;margin:14mm}html,body{height:auto}#staff,#pt{display:none!important}#rep{display:block;font:11pt/1.4 "Bookman Old Style",Bookman,"URW Bookman",Mukta,serif;color:#000}#rep .lh{display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:center;border-bottom:2px solid #8a1329;padding-bottom:8px;-webkit-print-color-adjust:exact;print-color-adjust:exact}#rep .lh img{height:78px;width:auto;flex:none}#rep .lh p{font-size:9pt;line-height:1.3}#rep .lh .l6{font-size:8pt}#rep .lh .l0{font-size:12pt;font-weight:700;color:#0c3c86}#rep .lh .l1{font-size:18pt;font-weight:700;color:#8a1329}#rep h2{font:700 16pt/1.2 "Bookman Old Style",Bookman,Mukta,serif;text-align:center;margin:12px 0;color:#8a1329}#rep h3{font:700 12pt/1.2 "Bookman Old Style",Bookman,Mukta,serif;margin:16px 0 6px;color:#0c3c86;break-after:avoid}#rep table{width:100%;table-layout:fixed;border-collapse:collapse}#rep td,#rep th{border:1px solid #777;padding:4px 7px;text-align:center}#rep .q td:first-child,#rep .q th:first-child{text-align:left}#rep th{background:#e6eefb;-webkit-print-color-adjust:exact;print-color-adjust:exact}#rep .tb,#rep .sign{break-inside:avoid}#rep .sign{display:flex;justify-content:space-between;margin-top:55px;font-weight:700}}
+</style>
+<div id="rep"></div>
 <script src="config.js"></script>
 <script>
 {
@@ -287,12 +298,17 @@ F.addEventListener('input',e=>{const m=e.target.closest?.('.miss')||(e.target.na
 function who(change){const t=iso(new Date()),w=S.who,ok=w&&w.day===t&&!change;F.className=ok?'':'s1';$('werr').textContent='';
   if(ok){fill({by:w.by,role:w.role});$('whot').textContent=`${w.by} (${w.role})`}
   else{$('by').value='';F.querySelectorAll('[name=role]').forEach(x=>x.checked=false)}
-  $('recent').innerHTML=(S.people||[]).map((p,i)=>`<button type="button" data-i="${i}">${esc(p.by)} (${esc(p.role)})</button>`).join('')+(S.people?.length?'<button type="button" class="x">Clear names</button>':'')}
-function setWho(by,role){S.who={by,role,day:iso(new Date())};S.people=[{by,role},...(S.people||[]).filter(p=>p.by.toLowerCase()!==by.toLowerCase()||p.role!==role)].slice(0,6);save();who();scrollTo(0,0)}
-$('whook').onclick=()=>{const d=read(),by=(d.by||'').trim();if(!d.role||!by)return void($('werr').textContent=!d.role?'Tap your role first.':'Please add your name.');setWho(by,d.role)};
+  names()}
+/* names used before on this device; they are never sent to other phones */
+const norm=x=>x.toLowerCase().replace(/^(dr|mr|mrs|ms)\.?\s+/,'').replace(/[.]/g,' ').replace(/\s+/g,' ').trim();
+function names(){const q=norm($('by').value),all=(S.people||[]).map((p,i)=>({...p,i})),hit=q?all.filter(p=>{const n=norm(p.by),w=n.split(' ');return n!==q&&(n.startsWith(q)||w.some(x=>x.startsWith(q))||(q.length>1&&w.map(x=>x[0]).join('').startsWith(q.replace(/ /g,''))))}).concat(all.filter(p=>norm(p.by)===q)).slice(0,6):[];
+  $('recent').innerHTML=hit.map(p=>`<div><button type="button" class="n" data-i="${p.i}">${esc(p.by)} <small>${esc(p.role)}</small></button><button type="button" class="x" data-x="${p.i}" aria-label="Remove ${esc(p.by)} from this device">Remove</button></div>`).join('');$('by').setAttribute('aria-expanded',!!hit.length)}
+function setWho(by,role){S.who={by,role,day:iso(new Date())};S.people=[{by,role},...(S.people||[]).filter(p=>p.by.toLowerCase()!==by.toLowerCase()||p.role!==role)].slice(0,300);save();who();scrollTo(0,0)}
+$('whook').onclick=()=>{const d=read(),by=(d.by||'').trim();if(!d.role||!by)return void($('werr').textContent=!by?'Please add your name.':'Tap your role: Final year, Intern, PG or Staff.');setWho(by,d.role)};
 $('by').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('whook').click()}};
-$('recent').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.className==='x'){S.people=[];save();who(true)}else{const p=S.people[b.dataset.i];setWho(p.by,p.role)}};
-$('whoch').onclick=()=>who(true);$('same').onclick=()=>{$('ref').value=$('adm').value;if($('ref').value)$('ref').closest('label').classList.remove('miss');F.dispatchEvent(new Event('input'))};
+$('by').addEventListener('input',names);
+$('recent').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.x){S.people.splice(+b.dataset.x,1);save();names()}else{const p=S.people[b.dataset.i];setWho(p.by,p.role)}};
+$('whoch').onclick=()=>{who(true);$('by').focus()};$('same').onclick=()=>{$('ref').value=$('adm').value;if($('ref').value)$('ref').closest('label').classList.remove('miss');F.dispatchEvent(new Event('input'))};
 $('mictest').onclick=async()=>{try{const s=await navigator.mediaDevices.getUserMedia({audio:true});s.getTracks().forEach(t=>t.stop());$('micmsg').textContent='Microphone is ready.';$('mictest').hidden=true}catch(e){$('micmsg').textContent=micErr(e)+' Suggestions can still be typed.'}};
 F.onsubmit=e=>{e.preventDefault();const t=iso(new Date());if(S.who?.day!==t)return who(true);const d=read();F.querySelectorAll('.miss').forEach(x=>x.classList.remove('miss'));
   const need=[['dept','department'],['ward','ward'],['ipd','IPD number'],['age','age'],['gender','gender'],['dx','diagnosis'],['adm','date of admission'],['ref','physiotherapy start date']].filter(([k])=>!String(d[k]??'').trim()).map(([k,n])=>{(F.elements[k].closest?.('label')||$(k)).classList.add('miss');return n});
@@ -354,12 +370,26 @@ $('rb').onclick=async()=>{if(R)return stopRec();if(busy)return;hush();$('ra').pa
 /* ---------- results ---------- */
 let pin='',want='results',DATA=null,lockT;
 const rows=()=>(DATA?.rows||[]).filter(r=>!$('rdept').value||r.d.dept===$('rdept').value);
-const from=()=>{const d=new Date(),v=$('rper').value;if(v==='all')return'';if(v==='year')return`${d.getFullYear()-(d.getMonth()<6)}-07-01`;d.setDate(1);if(v==='3')d.setMonth(d.getMonth()-2);return iso(d)};
-async function fetchResults(){$('rmsg').textContent='Loading…';try{const j=await api('results',{pin,from:from()});if(!pin)return;DATA=j;$('rmsg').textContent='';results()}catch(e){$('rmsg').textContent=e.message;if(/PIN/.test(e.message)){pin='';go(want)}}}
+let off=0,req=0;
+const dmy=x=>x.split('-').reverse().join('-'),today=()=>iso(new Date());
+function range(){const v=$('rper').value,d=new Date();d.setHours(12,0,0,0);let a,b,l;
+  if(v==='day'){d.setDate(d.getDate()+off);a=b=iso(d);l=(off?'':'Today, ')+dmy(a)}
+  else if(v==='week'){d.setDate(d.getDate()-(d.getDay()+6)%7+7*off);a=iso(d);d.setDate(d.getDate()+6);b=iso(d);l=dmy(a)+' to '+dmy(b)}
+  else if(v==='month'){d.setDate(1);d.setMonth(d.getMonth()+off);a=iso(d);l=d.toLocaleDateString('en-IN',{month:'long',year:'numeric'});d.setMonth(d.getMonth()+1);d.setDate(0);b=iso(d)}
+  else if(v==='year'){const y=d.getFullYear()-(d.getMonth()<6)+off;a=y+'-07-01';b=y+1+'-06-30';l=`${y}-${String(y+1).slice(2)}`}
+  else if(v==='dates'){a=$('pfrom').value||today();b=$('pto').value||today();if(a>b)[a,b]=[b,a];l=dmy(a)+' to '+dmy(b)}
+  else{a='';b='9999';l='All records'}
+  return{a,b,l,v}}
+/* the Google side filters by start date; the end date is applied here */
+async function getData(p){const g=range(),j=await api('results',{pin:p,from:g.a});let no=j.declined;
+  if(g.b<today()){const d=new Date(g.b+'T12:00:00');d.setDate(d.getDate()+1);const late=(await api('results',{pin:p,from:iso(d)})).declined;no=[...no];for(const x of late){const i=no.indexOf(x);if(i>=0)no.splice(i,1)}}
+  return{rows:j.rows.filter(x=>x.day<=g.b),declined:no}}
+function drawPer(){const g=range(),step=!/dates|all/.test(g.v);$('plab').textContent=g.l;$('pprev').hidden=$('pnext').hidden=!step;$('pnext').disabled=off>=0;$('pdates').hidden=g.v!=='dates';$('plab').hidden=g.v==='dates'}
+async function fetchResults(){drawPer();const n=++req;$('rmsg').textContent='Loading…';$('pdf').disabled=$('word').disabled=$('csv').disabled=true;try{const j=await getData(pin);if(!pin||n!==req)return;DATA=j;$('rmsg').textContent='';$('pdf').disabled=$('word').disabled=$('csv').disabled=false;results()}catch(e){if(n!==req)return;$('rmsg').textContent=e.message;DATA={rows:[],declined:[]};results();if(/PIN/.test(e.message)){pin='';go(want)}}}
 function relock(){clearTimeout(lockT);if(pin)lockT=setTimeout(()=>{pin='';if(view!=='new')go('new')},600000)}
 for(const x of['click','keydown'])addEventListener(x,relock);
 $('pf').onsubmit=async e=>{e.preventDefault();const v=$('pin').value.trim();if(!v)return;$('pgo').disabled=true;$('perr').textContent='';
-  try{DATA=await api('results',{pin:v,from:from()});pin=v;go(want)}catch(x){$('perr').textContent=x.message}$('pgo').disabled=false;$('pin').value=''};
+  try{DATA=await getData(v);pin=v;drawPer();go(want)}catch(x){$('perr').textContent=x.message}$('pgo').disabled=false;$('pin').value=''};
 $('rdept').innerHTML='<option value="">All departments</option>'+DEPT.map(d=>`<option>${d}</option>`).join('');
 const row=(l,n,t)=>`<div class="row"><span>${l}</span><b>${t?Math.round(n/t*100):0}% (${n})</b><i style="--w:${t?n/t*100:0}%"></i></div>`;
 const kb=n=>n<1024*1024?Math.round(n/1024)+' KB':(n/1048576).toFixed(1)+' MB';
@@ -374,15 +404,61 @@ function results(){
   ${Object.entries(x.clips).map(([k,c])=>`<div class="clip"><b>Voice, question ${k.slice(1)}</b>${au(x,k)}<span>${c.secs} sec, ${kb(c.size)}</span><button class="btn alt" data-del="${k}">Delete clip</button></div>`).join('')}${x.text?`<p style="margin-bottom:12px"><b>Written:</b> ${esc(x.text)}</p>`:''}
   <dl><dt>IPD number, age, gender</dt><dd>${esc(x.d.ipd)}, ${esc(x.d.age)}, ${esc(x.d.gender)}</dd><dt>Diagnosis</dt><dd>${esc(x.d.dx)}</dd><dt>1. Days admitted</dt><dd>${daysSince(x.d.adm,x.day)}</dd><dt>2. Days on physiotherapy</dt><dd>${daysSince(x.d.ref,x.day)}</dd>${Q.filter(q=>q.o).map(q=>`<dt>${q.id.slice(1)}. ${q.en}</dt><dd>${EN[x.a[q.id]]||'–'}</dd>`).join('')}<dt>Taken by</dt><dd>${esc(x.d.by)} (${esc(x.d.role)})</dd></dl><button class="btn alt" data-rm style="margin-bottom:16px">Delete this response</button></details>`).join('')||'<p class="note">No responses in this period.</p>';
 }
-$('rdept').onchange=results;$('rper').onchange=fetchResults;
+$('rdept').onchange=results;$('rper').onchange=()=>{off=0;if($('rper').value==='dates'&&!$('pfrom').value){const d=new Date();d.setDate(1);$('pfrom').value=iso(d);$('pto').value=today()}fetchResults()};
+$('pprev').onclick=()=>{off--;fetchResults()};$('pnext').onclick=()=>{if(off<0){off++;fetchResults()}};$('pfrom').onchange=$('pto').onchange=fetchResults;
+/* Word and PDF report: totals only, no IPD number, diagnosis or other patient details */
+const LH=["Dr. Vithalrao Vikhe Patil Foundation\u2019s","COLLEGE OF PHYSIOTHERAPY","Opp. Govt. Milk Dairy, M.I.D.C., Ahilyanagar-414111","Tel: (0241) 2778042, 2777059, Fax: (0241) 2779757","E-mail: principal_physiotherapy@vimscopt.edu.in","Website: www.vimscopt.edu.in","Affiliated to M.U.H.S. Nashik, NAAC Accredited Grade \u2018A\u2019 & Recognized by UGC u/s 2(f)"];
+function report(){const r=rows(),n=r.length,g=range(),dep=$('rdept').value,good=x=>x.filter(y=>/r[234]/.test(y.a.q13)).length,pc=(a,b)=>b?Math.round(a/b*100)+'%':'–',
+  cell=(q,k)=>{if(!q.o.includes(k))return'–';const c=r.filter(x=>x.a[q.id]===k).length;return n?`${c} (${pc(c,n)})`:'0'},kind={day:'Daily ',week:'Weekly ',month:'Monthly ',year:'Yearly ',dates:'',all:''}[g.v],
+  yn=Q.filter(q=>q.o?.[0]==='yes'),no=DATA.declined.filter(d=>!dep||d===dep).length,t=[];
+  if(!dep)t.push({h:'Department-wise summary',w:[40,30,30],r:[['Department','Responses','Rated good or better'],...DEPT.map(d=>{const x=r.filter(y=>y.d.dept===d);return[d,''+x.length,x.length?`${good(x)} (${pc(good(x),x.length)})`:'–']}),['Total',''+n,n?`${good(r)} (${pc(good(r),n)})`:'–']]});
+  t.push({h:'Answers to the questions',w:[49,17,17,17],r:[['Question','Yes','No','To some extent'],...yn.map(q=>[q.id.slice(1)+'. '+q.en,...['yes','no','some'].map(k=>cell(q,k))])]});
+  for(const id of['q5','q8','q13']){const q=Q.find(x=>x.id===id);t.push({h:id.slice(1)+'. '+q.en,w:q.o.map(()=>100/q.o.length),r:[q.o.map(k=>EN[k]),q.o.map(k=>cell(q,k))]})}
+  return{title:`${kind}Patient Feedback Report (IPD)`,file:`Patient feedback report ${g.l}${dep?' '+dep:''}`,
+   meta:[['Department',dep||'All departments'],['Period',g.l+(/month|year/.test(g.v)?` (${dmy(g.a)} to ${dmy(g.b)})`:'')],['Patients who gave feedback',''+n],['Did not agree to take part',''+no],['Rated the treatment good or better',n?`${good(r)} of ${n} (${pc(good(r),n)})`:'–']],
+   t,sug:r.filter(x=>x.text).map(x=>(dep?'':x.d.dept+': ')+x.text),clips:r.reduce((s,x)=>s+Object.keys(x.clips).length,0),sign:['Prepared by',dep?'HOD, '+dep:'HOD','Principal']}}
+const sugEnd=R=>R.clips?`${R.clips} voice recording${R.clips>1?'s':''} can be heard in the app under Results.`:'';
+$('pdf').onclick=()=>{const R=report();
+  $('rep').innerHTML=`<div class="lh"><img src="logo-foundation.png" alt=""><div>${LH.map((l,i)=>`<p class="l${i}">${esc(l)}</p>`).join('')}</div><img src="logo-college.png" alt=""></div><h2>${R.title}</h2><p>${R.meta.map(([a,b])=>`<b>${a}:</b> ${esc(b)}`).join('<br>')}</p>
+  ${R.t.map(t=>`<div class="tb"><h3>${t.h}</h3><table class="${t.w[0]===t.w[1]?'':'q'}"><colgroup>${t.w.map(w=>`<col style="width:${w}%">`).join('')}</colgroup>${t.r.map((x,i)=>`<tr>${x.map(c=>i?`<td>${esc(c)}</td>`:`<th>${esc(c)}</th>`).join('')}</tr>`).join('')}</table></div>`).join('')}
+  <h3>Suggestions from patients</h3>${R.sug.length?'<ol>'+R.sug.map(x=>`<li>${esc(x)}</li>`).join('')+'</ol>':'<p>No written suggestions in this period.</p>'}<p>${sugEnd(R)}</p><div class="sign">${R.sign.map(x=>`<span>${x}</span>`).join('')}</div>`;
+  const t=document.title;document.title=R.file;Promise.all([...$('rep').querySelectorAll('img')].map(i=>i.decode().catch(()=>{}))).then(()=>{window.print();document.title=t})};
+/* a .docx is a zip of XML files; this writes one without any outside library */
+const crcT=Array.from({length:256},(_,n)=>{for(let k=0;k<8;k++)n=n&1?0xEDB88320^(n>>>1):n>>>1;return n>>>0}),crc=b=>{let c=~0;for(const x of b)c=crcT[(c^x)&255]^(c>>>8);return~c>>>0};
+function zip(files){const e=new TextEncoder(),out=[],dir=[];let at=0;const hd=(sig,f,ex)=>{const b=new DataView(new ArrayBuffer(ex?46:30));let o=0;const p=(v,n)=>{n===2?b.setUint16(o,v,true):b.setUint32(o,v,true);o+=n};p(sig,4);if(ex)p(20,2);p(20,2);p(2048,2);p(0,2);p(0,2);p(33,2);p(f.c,4);p(f.d.length,4);p(f.d.length,4);p(f.n.length,2);p(0,2);if(ex){p(0,2);p(0,2);p(0,2);p(0,4);p(f.at,4)}return new Uint8Array(b.buffer)};
+  for(const[n,d]of files){const f={n:e.encode(n),d:typeof d==='string'?e.encode(d):d,at};f.c=crc(f.d);const h=hd(0x04034b50,f);out.push(h,f.n,f.d);at+=h.length+f.n.length+f.d.length;dir.push(hd(0x02014b50,f,1),f.n)}
+  const sz=dir.reduce((s,x)=>s+x.length,0),z=new DataView(new ArrayBuffer(22));z.setUint32(0,0x06054b50,true);z.setUint16(8,files.length,true);z.setUint16(10,files.length,true);z.setUint32(12,sz,true);z.setUint32(16,at,true);return new Blob([...out,...dir,z],{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'})}
+async function docx(R){const X=v=>String(v).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g,'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const run=(t,o={})=>`<w:r><w:rPr>${o.b?'<w:b/><w:bCs/>':''}${o.c?`<w:color w:val="${o.c}"/>`:''}${o.s?`<w:sz w:val="${o.s*2}"/><w:szCs w:val="${o.s*2}"/>`:''}</w:rPr><w:t xml:space="preserve">${X(t)}</w:t></w:r>`;
+  const P=(x,o={})=>`<w:p><w:pPr>${o.st?`<w:pStyle w:val="${o.st}"/>`:''}${o.k?'<w:keepNext/>':''}<w:spacing w:before="${o.bf||0}" w:after="${o.af??60}"/>${o.j?`<w:jc w:val="${o.j}"/>`:''}</w:pPr>${x}</w:p>`;
+  const W=9866,cell=(x,w,o={})=>`<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/>${o.f?`<w:shd w:val="clear" w:color="auto" w:fill="${o.f}"/>`:''}<w:vAlign w:val="center"/></w:tcPr>${x}</w:tc>`;
+  const tbl=(ws,rows,b)=>`<w:tbl><w:tblPr><w:tblW w:w="${W}" w:type="dxa"/>${b?'<w:tblBorders>'+['top','left','bottom','right','insideH','insideV'].map(s=>`<w:${s} w:val="single" w:sz="4" w:space="0" w:color="777777"/>`).join('')+'</w:tblBorders>':''}<w:tblLayout w:type="fixed"/></w:tblPr><w:tblGrid>${ws.map(w=>`<w:gridCol w:w="${w}"/>`).join('')}</w:tblGrid>${rows.join('')}</w:tbl>`;
+  const pic=(id,cx,cy,alt)=>`<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${cx}" cy="${cy}"/><wp:docPr id="${id}" name="Logo ${id}" descr="${alt}"/><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic><pic:nvPicPr><pic:cNvPr id="${id}" name="Logo ${id}"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rId${id}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>`;
+  const img=async n=>{const q=await fetch(n);if(!q.ok)throw Error('The logo could not be loaded');return new Uint8Array(await q.arrayBuffer())},i1=await img('logo-foundation.png'),i2=await img('logo-college.png');
+  const col=['0C3C86','8A1329'],size=[12,18,9,9,9,9,7.5];
+  let b=tbl([1750,6566,1550],[`<w:tr>${cell(P(pic(1,1004000,720000,'Foundation logo'),{j:'left'}),1750)}${cell(LH.map((l,i)=>P(run(l,{b:i<2,c:col[i],s:size[i]}),{j:'center',af:0})).join(''),6566)}${cell(P(pic(2,820000,820000,'College logo'),{j:'right'}),1550)}</w:tr>`]);
+  b+=`<w:p><w:pPr><w:pBdr><w:top w:val="single" w:sz="12" w:space="1" w:color="8A1329"/></w:pBdr><w:spacing w:before="60" w:after="0"/></w:pPr></w:p>`+P(run(R.title),{st:'Title',j:'center',af:120});
+  b+=R.meta.map(([k,v])=>P(run(k+': ',{b:1})+run(v),{af:20})).join('');
+  for(const t of R.t){const ws=t.w.map(x=>Math.round(W*x/100));b+=P(run(t.h),{st:'Heading1',k:1,bf:220,af:80})+tbl(ws,t.r.map((x,i)=>`<w:tr><w:trPr><w:cantSplit/>${i?'':'<w:tblHeader/>'}</w:trPr>${x.map((c,j)=>cell(P(run(c,{b:!i||x[0]==='Total'}),{bf:40,af:40,k:i<t.r.length-1,j:j||t.w.length>4||t.w[0]===t.w[1]?'center':''}),ws[j],{f:i?'':'E6EEFB'})).join('')}</w:tr>`),1)}
+  b+=P(run('Suggestions from patients'),{st:'Heading1',k:1,bf:220,af:80})+(R.sug.length?R.sug.map((x,i)=>P(run(i+1+'. '+x))).join(''):P(run('No written suggestions in this period.')));if(sugEnd(R))b+=P(run(sugEnd(R)));
+  b+=P('',{bf:700,k:1})+tbl([3289,3289,3288],[`<w:tr><w:trPr><w:cantSplit/></w:trPr>${R.sign.map((x,i)=>cell(P(run(x,{b:1}),{j:['left','center','right'][i]}),3289)).join('')}</w:tr>`])+P('',{af:0});
+  const H='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n',ns='xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"',rt='http://schemas.openxmlformats.org/officeDocument/2006/relationships',pr='http://schemas.openxmlformats.org/package/2006';
+  const sty=(id,n,s,c)=>`<w:style w:type="paragraph" w:styleId="${id}"><w:name w:val="${n}"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:qFormat/>${id==='Heading1'?'<w:pPr><w:keepNext/><w:outlineLvl w:val="0"/></w:pPr>':''}<w:rPr><w:b/><w:bCs/><w:color w:val="${c}"/><w:sz w:val="${s*2}"/><w:szCs w:val="${s*2}"/></w:rPr></w:style>`;
+  return zip([['[Content_Types].xml',H+`<Types xmlns="${pr}/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>`],
+   ['_rels/.rels',H+`<Relationships xmlns="${pr}/relationships"><Relationship Id="rId1" Type="${rt}/officeDocument" Target="word/document.xml"/></Relationships>`],
+   ['word/_rels/document.xml.rels',H+`<Relationships xmlns="${pr}/relationships"><Relationship Id="rId1" Type="${rt}/image" Target="media/logo1.png"/><Relationship Id="rId2" Type="${rt}/image" Target="media/logo2.png"/><Relationship Id="rId3" Type="${rt}/styles" Target="styles.xml"/></Relationships>`],
+   ['word/styles.xml',H+`<w:styles ${ns}><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Bookman Old Style" w:hAnsi="Bookman Old Style" w:cs="Nirmala UI" w:eastAsia="Bookman Old Style"/><w:sz w:val="22"/><w:szCs w:val="22"/><w:lang w:val="en-IN" w:bidi="mr-IN"/></w:rPr></w:rPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style>${sty('Title','Title',16,'8A1329')}${sty('Heading1','heading 1',12,'0C3C86')}</w:styles>`],
+   ['word/document.xml',H+`<w:document ${ns}><w:body>${b}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="850" w:right="1020" w:bottom="850" w:left="1020" w:header="500" w:footer="500" w:gutter="0"/></w:sectPr></w:body></w:document>`],['word/media/logo1.png',i1],['word/media/logo2.png',i2]])}
+const down=(blob,name)=>{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)};
 async function playClip(b){const box=b.parentNode;b.disabled=true;b.textContent='Loading…';try{const j=await api('clip',{pin,id:b.dataset.id,q:b.dataset.play});const a=document.createElement('audio');a.controls=true;a.src=URL.createObjectURL(toBlob(j));b.replaceWith(a);a.play().catch(()=>{})}catch(e){b.textContent=e.message;b.disabled=false}}
 $('clips').onclick=e=>{const b=e.target.closest('[data-play]');if(b)playClip(b)};
 $('list').onclick=async e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.play)return playClip(b);if(!b._sure){b._sure=1;b.textContent='Press again to delete';return}
   const id=b.closest('.resp').dataset.id;b.disabled=true;b.textContent='Deleting…';try{await('rm'in b.dataset?api('delResponse',{pin,id}):api('delClip',{pin,id,q:b.dataset.del}));await fetchResults()}catch(x){b.textContent=x.message;b.disabled=false}};
+$('word').onclick=async()=>{const b=$('word');b.disabled=true;try{const R=report();down(await docx(R),R.file+'.docx');$('rmsg').textContent=''}catch(e){$('rmsg').textContent='The Word report could not be made. Check the internet and try again.';console.warn(e)}b.disabled=false};
 $('csv').onclick=async()=>{const c=v=>{v=String(v??'');if(/^[=+\-@]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'};
   const h=['Date','Department','Ward','IPD number','Age','Gender','Diagnosis','Admitted on','Physio started','1. Days admitted','2. Days on physiotherapy',...Q.map(q=>q.id.slice(1)+'. '+q.en),'Voice clips','Taken by','Role'];
   const data='\ufeff'+[h,...rows().map(x=>[x.day,x.d.dept,x.d.ward,x.d.ipd,x.d.age,x.d.gender,x.d.dx,x.d.adm,x.d.ref,daysSince(x.d.adm,x.day),daysSince(x.d.ref,x.day),...Q.map(q=>q.o?EN[x.a[q.id]]:x.text),Object.keys(x.clips).length,x.d.by,x.d.role])].map(r=>r.map(c).join(',')).join('\r\n');
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'text/csv'}));a.download=`patient-feedback-${iso(new Date())}.csv`;a.click()};
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'text/csv'}));a.download=`Patient feedback ${range().l}${$('rdept').value?' '+$('rdept').value:''}.csv`;a.click()};
 /* ---------- question voices ---------- */
 function voices(){F&&document.querySelectorAll('[name=voice]').forEach(r=>r.checked=r.value.toLowerCase()===S.cfg.voice);
   $('vlist').innerHTML=LINES.map(([k,t])=>`<div class="vl" data-k="${k}"><span>${t}${S.own[k]?' <b style="color:var(--red)">(your recording)</b>':''}</span><div class="bar"><button class="btn" data-a="play">Play</button><button class="btn alt" data-a="rec">Record</button>${S.own[k]?'<button class="btn alt" data-a="undo">Use generated</button>':''}</div></div>`).join('')}
