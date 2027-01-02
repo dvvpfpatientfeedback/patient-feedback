@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+<meta charset="utf-8">
+<title>Patient voice feedback</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#8a1329">
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700&family=Mukta:wght@400;600;700&display=swap">
+<style>
+:root{--red:#8a1329;--blue:#0c3c86;--ink:#1b1a22;--soft:#5b5966;--line:#d9d5da;--wash:#fbeef0;--sky:#e6eefb;--go:#0c3c86}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#fff;color:var(--ink);color-scheme:light;font:17px/1.5 Mukta,"Noto Sans Devanagari",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2",Mukta,"Noto Sans Devanagari",sans-serif;line-height:1.15;margin:0}
+h1{font-size:clamp(30px,6vw,42px)}h2{font-size:25px}h3{font-size:19px}p{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px}
+:focus-visible{outline:3px solid #f0a500;outline-offset:2px}
+[hidden]{display:none!important}
+.btn{border:0;border-radius:10px;padding:10px 20px;background:var(--blue);color:#fff;font-weight:700}
+.btn.alt{background:#fff;color:var(--blue);box-shadow:inset 0 0 0 2px var(--blue)}
+.btn.red{background:var(--red)}.btn:disabled{opacity:.45;cursor:default}
+.note{color:var(--soft);font-size:15px}
+svg{display:block}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--red);color:#fff}
+header>div,main{max-width:1000px;margin:auto;padding-inline:max(16px,4vw)}
+header>div{padding-top:18px}
+.logos{display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:center;background:#fff;color:var(--red);border-radius:12px;padding:8px 12px;margin-bottom:14px}.logos img{height:clamp(52px,12vw,84px);width:auto;flex:none}.logos p{line-height:1.3;font-size:clamp(14px,3.6vw,20px)!important}
+header p{font-size:16px}
+header h1{font-size:clamp(24px,5vw,34px)}
+nav{display:flex;gap:4px;margin-top:14px;overflow-x:auto}
+nav button{flex:none;border:0;background:none;color:#fff;padding:9px 16px;border-radius:10px 10px 0 0;font-weight:600}
+nav button[aria-current=page]{background:#fff;color:var(--red)}
+.demo{background:#fff3cd;padding:9px max(16px,4vw);text-align:center;font-size:15px}
+main{padding-block:26px 60px}
+</style>
+<div id="staff">
+<header><div><div class="logos"><img src="logo-foundation.png" alt="Dr. Vithalrao Vikhe Patil Foundation"><div><p>डॉ. विठ्ठलराव विखे पाटील फाउंडेशनचे<br><b>भौतिकोपचार महाविद्यालय, अहिल्यानगर</b></p></div><img src="logo-college.png" alt="College of Physiotherapy"></div><h1>Patient voice feedback</h1>
+<nav id="nav"><button data-v="new">New feedback</button><button data-v="results">Results</button><button data-v="voices">Question voices</button></nav></div></header>
+<p class="demo" id="pend" role="status" hidden></p>
+<main>
+
+<style>
+form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:18px 22px;margin-top:18px}
+form label,fieldset legend{font-weight:600}
+form label>input,form label>select{display:block;width:100%;height:48px;margin-top:4px;border:1.5px solid #8b8794;border-radius:9px;padding:0 12px;background:#fff;font-weight:400}
+fieldset{border:0;padding:0;margin:0;grid-column:1/-1}
+.pick{display:flex;flex-wrap:wrap;gap:8px;margin-top:5px}
+.pick label{position:relative;font-weight:600}
+.pick input{position:absolute;opacity:0;inset:0;width:100%;height:100%;cursor:pointer}
+.pick span{display:block;padding:10px 18px;border-radius:9px;box-shadow:inset 0 0 0 1.5px #8b8794}
+.pick input:checked+span{background:var(--blue);color:#fff;box-shadow:none}
+.pick input:focus-visible+span{outline:3px solid #f0a500;outline-offset:2px}
+.full{grid-column:1/-1}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.mic{background:var(--sky);border-radius:12px;padding:14px 16px;justify-content:space-between}
+#saved{background:#dff3e4;border-radius:12px;padding:12px 16px;justify-content:space-between;margin-bottom:20px}
+.pick.big span{padding:14px 22px;font-size:19px}.go{font-size:20px;padding:13px 40px}
+#recent{max-width:460px;margin-top:6px}#recent>div{display:flex;gap:6px;margin-top:6px}
+#recent button{border:0;border-radius:9px;background:var(--sky);color:var(--blue);font-weight:700;padding:11px 16px;min-height:50px}#recent .n{flex:1;text-align:left}#recent .n small{font-weight:400;font-size:15px;color:var(--soft)}#recent .x{background:none;color:var(--soft);font-weight:400;font-size:15px;padding:0 8px}
+#wards button{border:0;border-radius:9px;background:var(--sky);color:var(--blue);font-weight:700;padding:6px 14px}
+.same{border:0;background:none;color:var(--blue);font-weight:700;padding:6px 0;text-decoration:underline}
+form.s1>*:not(#who1),form:not(.s1)>#who1{display:none}
+.miss,.miss input{outline:2px solid #c8102e;outline-offset:3px;border-radius:9px}.miss input{outline:0}
+.err{color:#a50d1f;font-weight:600}
+</style>
+<section id="v-new">
+<p id="saved" class="bar" role="status" hidden><span></span></p>
+<form id="f" novalidate autocomplete="off">
+<div class="full" id="who1"><h2>Who is taking feedback?</h2><p class="note">No login needed. Type the first letter of your name. If you have used this device before, your name will appear.</p>
+<label style="display:block;margin:16px 0 0;max-width:460px">My name<input id="by" name="by" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="recent"></label>
+<div id="recent"></div>
+<fieldset style="margin:18px 0"><legend>I am</legend><div class="pick big" id="role"></div></fieldset>
+<p class="err" id="werr" role="alert"></p>
+<button class="btn red go" id="whook" type="button">Next</button></div>
+<div class="full bar mic" id="who2"><p>Feedback by <b id="whot"></b></p><button class="btn alt" id="whoch" type="button">Change person</button></div>
+<div class="full bar p2" style="justify-content:space-between"><h2>Patient details</h2></div>
+<fieldset><legend>Department</legend><div class="pick" id="dept"></div></fieldset>
+<div><label>IPD ward<input id="ward" name="ward"></label><div class="pick" id="wards"></div></div>
+<label>IPD number<input id="ipd" name="ipd" inputmode="numeric"></label>
+<label>Age<input id="age" name="age" type="number" min="0" max="120" inputmode="numeric"></label>
+<fieldset style="grid-column:auto"><legend>Gender</legend><div class="pick" id="gender"></div></fieldset>
+<label>Diagnosis<input id="dx" name="dx"></label>
+<label>Date of admission<input id="adm" name="adm" type="date"></label>
+<label>Physiotherapy started on<input id="ref" name="ref" type="date"><button class="same" id="same" type="button">Same day as admission</button></label>
+<p class="full note" id="days"></p>
+<div class="full bar mic"><p id="micmsg">First time on this device? Allow the microphone once.</p><button class="btn alt" id="mictest" type="button">Allow microphone</button></div>
+<p class="full err" id="ferr" role="alert"></p>
+<div class="full bar"><button class="btn red" style="font-size:20px;padding:13px 28px">Give to patient</button><p class="note">Turn the volume up. Let the patient answer without being guided.</p></div>
+</form>
+</section>
+
+<style>
+.top{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:18px;margin:18px 0 26px}
+.top b{display:block;font:700 40px/1.1 "Baloo 2",sans-serif;color:var(--red)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:30px 44px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;margin-top:11px}
+.row i{grid-column:1/-1;height:12px;border-radius:3px;background:var(--sky);overflow:hidden}
+.row i::before{content:"";display:block;height:100%;width:var(--w);background:var(--blue)}
+.resp{border-top:1px solid var(--line)}
+.resp summary{display:flex;flex-wrap:wrap;gap:2px 16px;padding:12px 0;cursor:pointer;min-height:44px}
+.resp summary b{flex:1 1 180px}
+.resp dl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 18px;margin:0 0 16px;font-size:16px}
+.resp dd{margin:0;font-weight:700;text-align:right}
+.clip{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-bottom:12px}
+audio{height:40px;max-width:100%}
+.per{margin:14px 0;min-height:48px}.per #plab{font-size:20px;text-align:center;flex:0 1 auto;min-width:150px}
+input.s{height:46px;border:1.5px solid #8b8794;border-radius:9px;padding:0 10px;background:#fff}
+select.s{height:46px;border:1.5px solid #8b8794;border-radius:9px;padding:0 10px;background:#fff}
+</style>
+<section id="v-pin" hidden><h2>Staff in charge</h2><p style="margin:6px 0 16px">Enter the PIN to open this page.</p>
+<form id="pf" style="display:block;max-width:320px"><label>PIN<input id="pin" type="password" inputmode="numeric" autocomplete="off"></label><p class="err" id="perr" role="alert" style="min-height:28px"></p><button class="btn" id="pgo">Open</button></form></section>
+<section id="v-results" hidden>
+<div class="bar" style="justify-content:space-between"><h2>Results</h2><div class="bar"><select class="s" id="rper" aria-label="Report type"><option value="day">Daily</option><option value="week">Weekly</option><option value="month" selected>Monthly</option><option value="year">Yearly (July to June)</option><option value="dates">Choose dates</option><option value="all">All records</option></select><select class="s" id="rdept" aria-label="Department"></select></div></div>
+<div class="bar per"><button class="btn alt" id="pprev" aria-label="Earlier">&#9664;</button><b id="plab"></b><button class="btn alt" id="pnext" aria-label="Later">&#9654;</button>
+<span id="pdates" class="bar" hidden><label>From <input class="s" type="date" id="pfrom"></label><label>To <input class="s" type="date" id="pto"></label></span></div>
+<div class="bar"><button class="btn" id="pdf">Report: print or save as PDF</button><button class="btn alt" id="csv">Download for Excel</button></div>
+<p id="rmsg" class="note" role="status" style="margin-top:10px"></p>
+<div class="top" id="top"></div>
+<div style="background:var(--sky);border-radius:12px;padding:16px 18px;margin-bottom:28px"><h3 style="margin-bottom:10px">Patient voice recordings</h3><div id="clips"></div></div>
+<div class="two"><div><h3>Patients who answered "होय"</h3><div id="yesno"></div></div><div id="dist"></div></div>
+<h3 style="margin:34px 0 8px">Patient responses</h3><p class="note" style="margin-bottom:8px">Touch a row to see all its answers.</p><div id="list"></div>
+</section>
+
+<style>
+.vl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 16px;align-items:center;border-top:1px solid var(--line);padding:12px 0}
+.vl .bar{justify-content:flex-end}.vl .btn{padding:8px 14px}
+@media(max-width:600px){.vl{grid-template-columns:minmax(0,1fr)}.vl .bar{justify-content:flex-start}}
+</style>
+<section id="v-voices" hidden>
+<h2>Question voices</h2>
+<p style="margin-top:8px;max-width:65ch">Listen to each line. If one does not sound right, record it here. Every phone and tab will then use your recording.</p>
+<fieldset style="margin:16px 0"><legend>Generated voice</legend><div class="pick" id="voice"></div></fieldset>
+<p class="err" id="verr" role="alert"></p>
+<div id="vlist"></div>
+</section>
+</main>
+</div>
+
+<style>
+#pt{position:fixed;inset:0;background:#fff;display:flex;flex-direction:column;overflow-y:auto}
+#pt .hd{display:flex;align-items:center;gap:12px;padding:10px 16px}
+#prog{flex:1;height:12px;border-radius:6px;background:var(--wash);overflow:hidden}#prog i{display:block;height:100%;background:var(--red);transition:width .3s}
+.exit{border:0;background:none;color:var(--soft);font-size:15px;padding:0 6px}
+.ask{background:var(--red);color:#fff;padding:20px max(18px,6vw) 24px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center}
+.ask p{font:600 clamp(21px,5vw,32px)/1.35 "Baloo 2",Mukta,sans-serif;max-width:32ch}
+#say{width:88px;height:88px;border-radius:50%;border:4px solid #fff;background:var(--blue);display:grid;place-items:center;padding:0}
+.sp{text-align:center}.sp b{display:block;margin-top:8px;font-size:18px}.sp .i2,.sp:has(.on) .i1{display:none}.sp:has(.on) .i2{display:block}
+#mute{border:0;border-radius:20px;background:var(--sky);color:var(--blue);font-weight:700;font-size:16px;padding:4px 16px}#mute[aria-pressed=true]{background:var(--blue);color:#fff}
+#say.on{animation:p 1s infinite alternate}@keyframes p{to{box-shadow:0 0 0 14px #ffffff40}}
+#opts{flex:1;display:grid;gap:14px;padding:20px max(16px,6vw);grid-template-columns:repeat(var(--n),minmax(0,1fr));align-content:center;max-width:1000px;width:100%;margin:auto}
+.op{border:0;border-radius:18px;background:var(--sky);color:var(--blue);padding:18px 8px 14px;font-weight:700;font-size:clamp(19px,4.5vw,25px);line-height:1.25;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:170px}
+.op svg{width:min(96px,60%);height:auto}
+.op.lit{box-shadow:0 0 0 6px #f0a500}
+.op[aria-pressed=true]{background:var(--blue);color:#fff}
+@media(max-width:560px){#opts.many{grid-template-columns:minmax(0,1fr);gap:9px}#opts.many .op{flex-direction:row;justify-content:flex-start;min-height:74px;padding:8px 22px;gap:22px}#opts.many .op svg{width:54px}.op{min-height:150px}}
+.ft{display:flex;gap:12px;padding:12px 16px 18px;max-width:1000px;width:100%;margin:0 auto}
+.ft button{border:0;border-radius:14px;min-height:64px;font-weight:700;font-size:22px;padding:0 20px;display:flex;align-items:center;justify-content:center;gap:10px}
+#back{background:var(--wash);color:var(--red)}#next{flex:1;background:var(--blue);color:#fff}#next:disabled{background:#e4e2e7;color:#77737f}
+#more{align-self:center;border:0;background:none;color:var(--red);font-weight:700;padding:8px 16px;display:flex;align-items:center;gap:8px}
+#rec{padding:6px 16px 10px;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
+#opts[hidden]~#rec{flex:1;justify-content:center;padding-top:34px}
+#rb{width:128px;height:128px;border-radius:50%;border:0;background:#c8102e;display:grid;place-items:center;box-shadow:0 0 0 calc(6px + var(--lv,0)*26px) #f8d3d8}
+#rt{font:700 26px "Baloo 2",sans-serif}
+#rec textarea{width:min(100%,520px);border:1.5px solid #8b8794;border-radius:10px;padding:10px}
+#ask2{position:absolute;inset:0;background:#fffffff2;display:grid;place-content:center;gap:14px;padding:24px;text-align:center;z-index:2}
+#end{flex:1;display:grid;place-content:center;justify-items:center;gap:22px;padding:24px;text-align:center}
+</style>
+<div id="pt" hidden>
+<div class="hd"><div id="prog"><i></i></div><button id="mute" aria-pressed="false"></button><button class="exit" id="exit">Staff: stop</button></div>
+<div class="logos" id="plogo" style="margin:0 16px 8px;padding:0"><img src="logo-foundation.png" alt=""><p><b>भौतिकोपचार महाविद्यालय, अहिल्यानगर</b></p><img src="logo-college.png" alt=""></div>
+<div class="ask"><div class="sp"><button id="say" aria-label="ऐका किंवा थांबवा"><svg class="i1" viewBox="0 0 24 24" width="48" fill="#fff"><path d="M3 9v6h4l5 5V4L7 9H3zm13.500 3A4.500 4.500 0 0 0 14 8v8a4.500 4.500 0 0 0 2.500-4zM14 3.200v2.100a7 7 0 0 1 0 13.400v2.100a9 9 0 0 0 0-17.600z"/></svg><svg class="i2" viewBox="0 0 24 24" width="44" fill="#fff"><rect x="5" y="5" width="14" height="14" rx="2"/></svg></button><b class="i1">ऐका</b><b class="i2">थांबवा</b></div><p id="qt"></p></div>
+<div id="opts"></div>
+<button id="more" hidden></button>
+<div id="rec" hidden><button id="rb" aria-label="रेकॉर्ड करा"></button><p id="rt" aria-live="polite"></p><audio id="ra" controls hidden></audio><textarea id="rx" rows="2" hidden placeholder="येथे लिहा"></textarea><button class="btn alt" id="rw"></button></div>
+<div class="ft"><button id="back">मागे</button><button id="next">पुढे <svg viewBox="0 0 24 24" width="30" fill="currentColor"><path d="M4 10.500h11L10.500 6l2-2 8 8-8 8-2-2 4.500-4.500H4z"/></svg></button></div>
+<div id="ask2" hidden><h2>Stop this feedback?</h2><p>The answers so far will be deleted.</p><div class="bar" style="justify-content:center"><button class="btn red" id="stopy">Stop and delete</button><button class="btn alt" id="stopn">Continue</button></div></div>
+<div id="end" hidden><svg viewBox="0 0 24 24" width="150" fill="#0c3c86"><path d="M12 1a11 11 0 1 0 0 22 11 11 0 0 0 0-22zm-2 16.500-5-5 2-2 3 3 7-7 2 2z"/></svg><h1>धन्यवाद</h1><p id="endt" style="font-size:22px"></p><button class="btn" id="done">Staff: finish</button></div>
+</div>
+
+<style>
+#rep{display:none}
+@media print{@page{size:A4;margin:14mm}html,body{height:auto}#staff,#pt{display:none!important}#rep{display:block;font-size:11.5pt;line-height:1.4;color:#000}#rep .logos{border-bottom:2px solid #8a1329;border-radius:0;padding:0 0 8px}#rep .logos img{height:64px}#rep .logos p{font-size:13pt!important}#rep h2{text-align:center;margin:8px 0 12px}#rep h3{margin-top:14px}#rep table{width:100%;border-collapse:collapse;margin-top:12px}#rep td,#rep th{border:1px solid #777;padding:5px 8px;text-align:left;vertical-align:top}#rep tr,#rep .sign{break-inside:avoid}#rep .sign{display:flex;justify-content:space-between;margin-top:60px;font-weight:700}}
+</style>
+<div id="rep"></div>
+<script src="config.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+/* ---------- questions: numbers follow the paper form ---------- */
+const YN=['yes','no'],YNS=['yes','no','some'];
+const O={yes:'होय',no:'नाही',some:'काही प्रमाणात',n1:'१ वेळा',n2:'२ वेळा',n3:'३ वेळा',d0:'काहीच फरक नाही',d1:'थोडा (१% ते ३०%)',d2:'मध्यम (३१% ते ६०%)',d3:'खूप (६१% ते १००%)',r0:'चांगले नाही',r1:'ठीक',r2:'छान',r3:'खूप छान',r4:'उत्तम'};
+const EN={yes:'Yes',no:'No',some:'To some extent',n1:'Once',n2:'Twice',n3:'Three times',d0:'No difference',d1:'1–30%',d2:'31–60%',d3:'61–100%',r0:'Poor',r1:'OK',r2:'Good',r3:'Very good',r4:'Excellent'};
+const Q=[
+['q3','भौतिकोपचार तज्ञांनी तुमच्या आजाराची लक्षणे व त्रास ऐकून घेतले आहेत का?',YN,'Listened to symptoms and complaints'],
+['q4','भौतिकोपचार तज्ञांनी तुमच्या आजाराबद्दलच्या शंकांचे निरसन केले आहे का?',YNS,'Cleared doubts about the illness'],
+['q5','भौतिकोपचार तज्ञ दिवसातून किती वेळा तुमचा व्यायाम घेतात?',['n1','n2','n3'],'Exercise sessions per day'],
+['q6','भौतिकोपचार तज्ञांनी व्यायाम कसे व किती वेळ करावे, हे सांगितले का?',YN,'Explained how and how long to exercise'],
+['q7','तुम्हाला देत असलेल्या भौतिकोपचाराने तुम्ही समाधानी आहात का?',YNS,'Satisfied with the treatment'],
+['q8','तुम्हाला भौतिकोपचाराने किती फरक जाणवला?',['d0','d1','d2','d3'],'Improvement felt'],
+['q9','भौतिकोपचार तज्ञांनी घरी कशा रितीने व्यायाम करायचे आहेत, याबद्दल सांगितले आहे का?',YN,'Explained home exercises'],
+['q10','पुढील उपचारासाठी तुम्ही परत भौतिकोपचार बाह्यरुग्ण विभागात येणार आहात का?',YN,'Will return to physiotherapy OPD'],
+['q11','भौतिकोपचार घेण्यासाठी तुम्ही तुमच्या मित्र, मैत्रिणी, शेजारी व नातेवाईकांना सल्ला देणार का?',YN,'Will recommend to others'],
+['q12','भौतिकोपचार तज्ञांच्या तुमच्या बरोबरच्या वागण्याने तुम्ही संतुष्ट आहात का?',YNS,'Satisfied with staff behaviour'],
+['q13','तुम्हाला दिल्या जाणाऱ्या भौतिकोपचाराचे मूल्यांकन कसे कराल?',['r0','r1','r2','r3','r4'],'Overall rating'],
+['q14','आंतररुग्ण विभागात भौतिकोपचार सुविधा अधिक चांगल्या प्रकारे व्हाव्यात, यासाठी तुमच्या काही सूचना आहेत का?',null,'Suggestions']
+].map(([id,t,o,en])=>({id,t,o,en}));
+const HELLO='तुम्हाला मिळालेल्या भौतिकोपचाराबद्दल तुमचे मत आम्हाला जाणून घ्यायचे आहे. उत्तरांचा उपयोग फक्त सेवा सुधारण्यासाठी होईल. नाव सांगण्याची गरज नाही. तुम्ही बोललात तर आवाज रेकॉर्ड होईल. तुमची संमती आहे का?';
+const LINES=[['hello','Greeting and consent: '+HELLO],['how','प्रश्न ऐका, आणि तुमच्या उत्तराच्या चित्रावर बोट ठेवा. प्रश्न पुन्हा ऐकण्यासाठी निळे बटण दाबा.'],...Q.map(q=>[q.id,q.id.slice(1)+'. '+q.t]),...Object.keys(O).map(k=>[k,O[k]]),['thanks','धन्यवाद. तुमचे मत आम्हाला मिळाले आहे.'],['declined','ठीक आहे. काही हरकत नाही. धन्यवाद.']];
+const DEPT=['Musculo','Neuro','Cardio','Community'],MAXS=30;
+/* ---------- pictures ---------- */
+const TH='M1 21h4V9H1v12zm22-11c0-1.100-.9-2-2-2h-6.310l.95-4.570.03-.32c0-.41-.17-.79-.44-1.060L14.170 1 7.590 7.590C7.220 7.950 7 8.450 7 9v10c0 1.100.9 2 2 2h9c.83 0 1.540-.5 1.840-1.220l3.020-7.050c.09-.23.14-.47.14-.73v-2z';
+const sv=(b,v='0 0 24 24')=>`<svg viewBox="${v}" fill="currentColor" aria-hidden="true">${b}</svg>`;
+const face=(m,e='')=>sv(`<circle cx="24" cy="24" r="21" fill="#ffc83d"/><circle cx="16.500" cy="19" r="2.800" fill="#3b2a00"/><circle cx="31.500" cy="19" r="2.800" fill="#3b2a00"/>${e}<path d="${m}" fill="none" stroke="#3b2a00" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`,'0 0 48 48');
+const man=x=>`<g transform="translate(${x} 0)"><circle cx="8" cy="5" r="4"/><path d="M2 3l4 9v8l-3 11h4l1.500-8 1.500 8h4l-3-11v-8l4-9-2.500-1L10 9.500H6L4.500 2z"/></g>`;
+const lvl=p=>sv(`<rect x="8" y="3" width="32" height="42" rx="5" fill="#fff" stroke="currentColor" stroke-width="3"/><rect x="11" y="${42-36*p}" width="26" height="${36*p}" rx="2" fill="#2f9e58"/>`,'0 0 48 48');
+const PIC={yes:sv(`<path d="${TH}"/>`),no:sv(`<path transform="rotate(180 12 12)" d="${TH}"/>`),some:sv(`<path transform="rotate(90 12 12)" d="${TH}"/>`),
+n1:sv(man(16),'0 0 48 32'),n2:sv(man(7)+man(25),'0 0 48 32'),n3:sv(man(0)+man(16)+man(32),'0 0 48 32'),
+d0:lvl(0),d1:lvl(.25),d2:lvl(.55),d3:lvl(1),
+r0:face('M15 35q9-9 18 0'),r1:face('M15 32h18'),r2:face('M15 30q9 6 18 0'),r3:face('M13 28q11 13 22 0'),
+r4:face('M12 27h24q-3 12-12 12t-12-12z','<path d="M24 1l1.700 4 4.300.4-3.300 2.800 1 4.200L24 10.200l-3.700 2.200 1-4.200L18 5.400l4.300-.4z" fill="#c8102e"/>')};
+const MIC='<svg viewBox="0 0 24 24" width="64" fill="#fff"><path d="M12 15a4 4 0 0 0 4-4V5a4 4 0 0 0-8 0v6a4 4 0 0 0 4 4zm7-4a7 7 0 0 1-6 6.900V22h-2v-4.100A7 7 0 0 1 5 11h2a5 5 0 0 0 10 0z"/></svg>',STOP='<svg viewBox="0 0 24 24" width="56" fill="#fff"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>';
+/* ---------- storage in this browser ---------- */
+let S={outbox:[],own:{},cfg:{wards:[],voice:'female',own:{}},draft:{},cur:null},idb=null,view='new';
+const open=()=>new Promise(r=>{try{const q=indexedDB.open('patientfeedback',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)}catch{r(null)}});
+const save=()=>{try{const t=idb?.transaction('kv','readwrite');t?.objectStore('kv').put(S,'state')}catch(e){console.warn(e)}};
+const load=()=>new Promise(r=>{if(!idb)return r();try{const q=idb.transaction('kv').objectStore('kv').get('state');q.onsuccess=()=>{if(q.result)S={...S,...q.result};r()};q.onerror=()=>r()}catch{r()}});
+/* ---------- Google side ---------- */
+const API=window.API_URL||'';
+async function api(action,o={}){if(!/^https?:/.test(API))throw Error('The Google link is not added in config.js');
+  let j;try{j=await(await fetch(API,{method:'POST',body:JSON.stringify({action,...o}),signal:AbortSignal.timeout(90000)})).json()}catch{throw Error('No connection. Check the internet and try again.')}
+  if(!j.ok)throw Object.assign(Error(j.error),{bad:j.bad});return j}
+const b64=b=>new Promise((r,x)=>{const f=new FileReader();f.onload=()=>r(f.result.split(',')[1]);f.onerror=x;f.readAsDataURL(b)});
+const toBlob=j=>new Blob([Uint8Array.from(atob(j.data),c=>c.charCodeAt())],{type:j.mime});
+/* finished forms wait on this device until Google confirms them, then they are removed from it */
+let sending=false;
+function pend(){const n=S.outbox.filter(x=>!x.err).length,e=S.outbox.find(x=>x.err),p=$('pend');p.hidden=!n&&!e&&!!API;
+  p.textContent=!API?'The Google link is not added in config.js yet.':e?'A form could not be saved: '+e.err+'. Tell the staff in charge.':sending?`Sending ${n} form${n>1?'s':''}…`:`${n} form${n>1?'s are':' is'} waiting for internet. Keep this device; it will send by itself.`}
+async function flush(){if(sending||!S.outbox.length)return pend();sending=true;let down=false;pend();
+  for(const x of S.outbox.filter(x=>!x.err)){try{
+      if(x.no)await api('declined',{dept:x.no});
+      else await api('submit',{id:x.id,at:x.at,d:x.d,a:x.a,text:x.text,clips:await Promise.all(Object.entries(x.clips).map(async([q,c])=>({q,mime:c.blob.type,secs:c.secs,data:await b64(c.blob)})))});
+      S.outbox=S.outbox.filter(y=>y!==x);save();pend()}
+    catch(e){if(e.bad){x.err=e.message;save()}else{down=true;break}}}
+  sending=false;if(!down&&S.outbox.some(x=>!x.err))return flush();pend();if(!S.outbox.length)$('saved').firstElementChild.textContent=savedMsg}
+let savedMsg='';
+addEventListener('online',flush);setInterval(flush,30000);
+async function config(){try{const c=await api('config');
+    for(const[k,v]of Object.entries(c.own))if(S.own[k]?.v!==v){try{S.own[k]={v,blob:toBlob(await api('voice',{key:k}))}}catch(e){console.warn(e)}}
+    for(const k in S.own)if(!c.own[k])delete S.own[k];
+    S.cfg={wards:c.wards,voice:c.voice,own:c.own};save();getV(S.cfg.voice)}catch(e){console.warn(e.message)}drawWards()}
+const drawWards=()=>$('wards').innerHTML=S.cfg.wards.map(w=>`<button type="button">${esc(w)}</button>`).join('');
+$('wards').onclick=e=>{const b=e.target.closest('button');if(b){$('ward').value=b.textContent;$('ward').dispatchEvent(new Event('input',{bubbles:true}))}};
+/* ---------- speaking ---------- */
+const V={},A=new Audio();let tok=0,url=null,cut=null;
+const getV=v=>V[v]??=fetch(`voice-${v}.json`).then(r=>{if(!r.ok)throw 0;return r.json()}).catch(()=>{delete V[v];return{}});
+function hush(){tok++;A.pause();cut?.();$('say').classList.remove('on');document.querySelectorAll('.lit').forEach(e=>e.classList.remove('lit'))}
+async function one(k,t){
+  const own=S.own[k],src=own?null:(await getV(S.cfg.voice))[k];if(t!==tok||(!own&&!src))return false;
+  if(url)URL.revokeObjectURL(url);url=null;
+  A.src=own?(url=URL.createObjectURL(own.blob)):'data:audio/mpeg;base64,'+src;
+  return new Promise(r=>{const end=v=>{A.onended=A.onerror=cut=null;r(v&&t===tok)};cut=()=>end(false);A.onended=()=>end(true);A.onerror=()=>end(false);A.play().catch(()=>end(false))});
+}
+async function speak(keys,lit){hush();const t=tok;if(lit)$('say').classList.add('on');
+  for(const k of keys){const b=lit&&document.querySelector(`.op[data-k="${k}"]`);b?.classList.add('lit');const ok=await one(k,t);b?.classList.remove('lit');if(!ok)break}
+  if(t===tok)$('say').classList.remove('on')}
+/* ---------- recording: small speech-quality clips ---------- */
+let R=null;
+const MT=['audio/webm;codecs=opus','audio/mp4','audio/webm'].find(m=>window.MediaRecorder?.isTypeSupported?.(m));
+async function record(max,tick,level){
+  if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)throw{name:'NotFoundError'};
+  const st=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,noiseSuppression:true,echoCancellation:true}});
+  const m=new MediaRecorder(st,{...(MT&&{mimeType:MT}),audioBitsPerSecond:24000}),ch=[],t0=Date.now();let cx,raf;
+  try{cx=new AudioContext();const an=cx.createAnalyser();an.fftSize=512;cx.createMediaStreamSource(st).connect(an);const d=new Uint8Array(512);(function f(){an.getByteTimeDomainData(d);let s=0;for(const x of d)s+=(x-128)**2;level?.(Math.min(1,Math.sqrt(s/512)/28));raf=requestAnimationFrame(f)})()}catch{}
+  const done=new Promise(r=>{m.ondataavailable=e=>e.data.size&&ch.push(e.data);m.onstop=()=>{clearInterval(iv);cancelAnimationFrame(raf);cx?.close();st.getTracks().forEach(t=>t.stop());level?.(0);const b=new Blob(ch,{type:(m.mimeType||'audio/webm').split(';')[0]});r({blob:b,size:b.size,secs:Math.max(1,Math.round((Date.now()-t0)/1000))})}});
+  const iv=setInterval(()=>{const s=Math.floor((Date.now()-t0)/1000);tick?.(s);if(s>=max&&m.state!=='inactive')m.stop()},200);
+  m.start();return{stop:()=>m.state!=='inactive'&&m.stop(),done};
+}
+const micErr=e=>e?.name==='NotFoundError'?'No microphone was found on this device.':'The microphone is not available here. Open this page in Chrome and allow the microphone.';
+/* ---------- staff form ---------- */
+const radios=(id,n,a)=>$(id).innerHTML=a.map((x,i)=>`<label><input type="radio" name="${n}" id="${n}${i}" value="${x}"><span>${x}</span></label>`).join('');
+radios('dept','dept',DEPT);radios('gender','gender',['Male','Female','Other']);radios('role','role',['Final year','Intern','PG','Staff']);radios('voice','voice',['Female','Male']);
+const iso=d=>{const z=new Date(d.getTime()-d.getTimezoneOffset()*6e4);return z.toISOString().slice(0,10)},ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
+const daysSince=(a,to=iso(new Date()))=>Math.round((Date.parse(to)-Date.parse(a))/864e5);
+const F=$('f'),read=()=>Object.fromEntries(new FormData(F));
+function fill(d){for(const[k,v]of Object.entries(d)){const e=F.elements[k];if(e)e.value=v}showDays()}
+function showDays(){const d=read();$('days').textContent=d.adm&&d.ref&&daysSince(d.adm)>=0&&daysSince(d.ref)>=0?`Calculated for questions 1 and 2: admitted ${daysSince(d.adm)} days, on physiotherapy ${daysSince(d.ref)} days.`:'Questions 1 and 2 (days admitted, days on physiotherapy) are calculated from these dates.'}
+F.addEventListener('input',e=>{const m=e.target.closest?.('.miss')||(e.target.name&&F.querySelector('#'+e.target.name+'.miss'));if(m)m.classList.remove('miss');if(!F.querySelector('.miss'))$('ferr').textContent='';S.draft=read();save();showDays()});
+/* who is collecting: no login, remembered on this device for today only */
+function who(change){const t=iso(new Date()),w=S.who,ok=w&&w.day===t&&!change;F.className=ok?'':'s1';$('werr').textContent='';
+  if(ok){fill({by:w.by,role:w.role});$('whot').textContent=`${w.by} (${w.role})`}
+  else{$('by').value='';F.querySelectorAll('[name=role]').forEach(x=>x.checked=false)}
+  names()}
+/* names used before on this device; they are never sent to other phones */
+const norm=x=>x.toLowerCase().replace(/^(dr|mr|mrs|ms)\.?\s+/,'').replace(/[.]/g,' ').replace(/\s+/g,' ').trim();
+function names(){const q=norm($('by').value),all=(S.people||[]).map((p,i)=>({...p,i})),hit=q?all.filter(p=>{const n=norm(p.by),w=n.split(' ');return n!==q&&(n.startsWith(q)||w.some(x=>x.startsWith(q))||(q.length>1&&w.map(x=>x[0]).join('').startsWith(q.replace(/ /g,''))))}).concat(all.filter(p=>norm(p.by)===q)).slice(0,6):[];
+  $('recent').innerHTML=hit.map(p=>`<div><button type="button" class="n" data-i="${p.i}">${esc(p.by)} <small>${esc(p.role)}</small></button><button type="button" class="x" data-x="${p.i}" aria-label="Remove ${esc(p.by)} from this device">Remove</button></div>`).join('');$('by').setAttribute('aria-expanded',!!hit.length)}
+function setWho(by,role){S.who={by,role,day:iso(new Date())};S.people=[{by,role},...(S.people||[]).filter(p=>p.by.toLowerCase()!==by.toLowerCase()||p.role!==role)].slice(0,300);save();who();scrollTo(0,0)}
+$('whook').onclick=()=>{const d=read(),by=(d.by||'').trim();if(!d.role||!by)return void($('werr').textContent=!by?'Please add your name.':'Tap your role: Final year, Intern, PG or Staff.');setWho(by,d.role)};
+$('by').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('whook').click()}};
+$('by').addEventListener('input',names);
+$('recent').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.x){S.people.splice(+b.dataset.x,1);save();names()}else{const p=S.people[b.dataset.i];setWho(p.by,p.role)}};
+$('whoch').onclick=()=>{who(true);$('by').focus()};$('same').onclick=()=>{$('ref').value=$('adm').value;if($('ref').value)$('ref').closest('label').classList.remove('miss');F.dispatchEvent(new Event('input'))};
+$('mictest').onclick=async()=>{try{const s=await navigator.mediaDevices.getUserMedia({audio:true});s.getTracks().forEach(t=>t.stop());$('micmsg').textContent='Microphone is ready.';$('mictest').hidden=true}catch(e){$('micmsg').textContent=micErr(e)+' Suggestions can still be typed.'}};
+F.onsubmit=e=>{e.preventDefault();const t=iso(new Date());if(S.who?.day!==t)return who(true);const d=read();F.querySelectorAll('.miss').forEach(x=>x.classList.remove('miss'));
+  const need=[['dept','department'],['ward','ward'],['ipd','IPD number'],['age','age'],['gender','gender'],['dx','diagnosis'],['adm','date of admission'],['ref','physiotherapy start date']].filter(([k])=>!String(d[k]??'').trim()).map(([k,n])=>{(F.elements[k].closest?.('label')||$(k)).classList.add('miss');return n});
+  const m=need.length?'Please fill: '+need.join(', ')+'.':+d.age<0||+d.age>120?'Please check the age.':d.adm>t||d.ref>t?'Dates cannot be in the future.':d.ref<d.adm?'Physiotherapy cannot start before admission.':'';
+  $('ferr').textContent=m;if(m){F.querySelector('.miss')?.scrollIntoView({block:'center'});return}
+  $('saved').hidden=true;
+  S.cur={d,a:{},clips:{},text:'',step:-1};save();patient()};
+/* ---------- patient screens ---------- */
+let recOpen=false,busy=false;
+function patient(){$('staff').hidden=true;$('pt').hidden=false;$('end').hidden=true;$('ask2').hidden=true;show()}
+function show(){
+  const c=S.cur,i=c.step,q=Q[i],o=i<0?YN:q.o;stopRec();recOpen=!o;
+  for(const x of document.querySelectorAll('.ask,.ft,#pt .hd'))x.style.display='';
+  $('prog').firstElementChild.style.width=(i+1)/Q.length*100+'%';
+  $('plogo').hidden=i>=0;$('qt').textContent=i<0?HELLO:q.t;$('opts').hidden=!o;
+  $('opts').className=o&&o.length>2?'many':'';$('opts').style.setProperty('--n',o?.length||1);
+  const sel=i<0?c.consent:c.a[q.id];
+  $('opts').innerHTML=(o||[]).map(k=>`<button class="op" data-k="${k}" aria-pressed="${sel===k}">${PIC[k]}<span>${O[k]}</span></button>`).join('');
+  $('back').style.display=i<0?'none':'';drawRec();nextState();$('pt').scrollTop=0;drawMute();if(c.mute)hush();else say();
+}
+function say(){const i=S.cur.step,q=Q[i];speak(i<0?['hello',...YN]:[...(i===0?['how']:[]),q.id,...(q.o||[])],true)}
+function nextState(){const c=S.cur,q=Q[c.step],n=$('next');
+  if(R){n.disabled=false;n.firstChild.textContent='पाठवा '}else if(q&&!q.o){const has=c.clips.q14||c.text.trim();n.disabled=false;n.firstChild.textContent=has?'पाठवा ':'सूचना नाही '}
+  else{n.disabled=!(c.step<0?c.consent:c.a[q.id]);n.firstChild.textContent='पुढे '}}
+$('opts').onclick=e=>{const b=e.target.closest('.op');if(!b||busy)return;const c=S.cur;if(c.step<0)c.consent=b.dataset.k;else c.a[Q[c.step].id]=b.dataset.k;
+  document.querySelectorAll('.op').forEach(x=>x.setAttribute('aria-pressed',x===b));save();nextState();if(c.mute)hush();else speak([b.dataset.k])};
+$('say').onclick=()=>{if(R)return;$('say').classList.contains('on')?hush():say()};
+const drawMute=()=>{$('mute').setAttribute('aria-pressed',!!S.cur?.mute);$('mute').textContent=S.cur?.mute?'आवाज बंद':'आवाज चालू'};
+$('mute').onclick=()=>{S.cur.mute=!S.cur.mute;save();drawMute();if(S.cur.mute)hush();else if(!R)say()};
+$('back').onclick=()=>{S.cur.step--;save();show()};
+$('next').onclick=async()=>{const c=S.cur;if(R)await stopRec(true);if(c.step<0&&c.consent==='no'){S.outbox.push({no:c.d.dept});return finish('declined','काही हरकत नाही. कृपया हा फोन परत द्या.')}
+  if(c.step===Q.length-1){const{d,a,clips,text}=c;S.outbox.push({id:crypto.randomUUID(),at:Date.now(),d,a,clips,text});return finish('thanks','तुमचे मत आम्हाला मिळाले आहे. कृपया हा फोन परत द्या.')}
+  c.step++;save();show()};
+let ended;
+function finish(k,t){ended=k;S.cur=null;S.draft={dept:S.draft.dept,ward:S.draft.ward};view='new';save();flush();stopRec();
+  for(const x of document.querySelectorAll('.ask,.ft,#pt .hd'))x.style.display='none';$('opts').hidden=$('rec').hidden=$('more').hidden=true;$('plogo').hidden=true;$('end').hidden=false;$('endt').textContent=t;speak([k])}
+$('done').onclick=()=>{hush();$('pt').hidden=true;$('staff').hidden=false;F.reset();fill(S.draft);who();go('new');savedMsg=ended==='thanks'?'Feedback saved. Ready for the next patient.':'The patient did not agree. No answers were saved.';$('saved').firstElementChild.textContent=S.outbox.length?'Feedback complete. Ready for the next patient.':savedMsg;$('saved').hidden=false;scrollTo(0,0)};
+$('exit').onclick=()=>{hush();stopRec();$('ask2').hidden=false};$('stopn').onclick=()=>$('ask2').hidden=true;
+$('stopy').onclick=()=>{S.cur=null;save();hush();$('pt').hidden=true;$('staff').hidden=false;go('new')};
+/* recorder: open on question 14, optional on the others */
+const rid=()=>Q[S.cur.step]?.id;
+async function stopRec(){if(!R)return;const r=R;r.stop();await r.fin}
+function drawRec(msg){
+  const id=rid(),c=S.cur,clip=id&&c.clips[id];$('rec').hidden=!recOpen;
+  $('more').hidden=!id||id==='q14'||recOpen;$('more').innerHTML=MIC.replace(/64|#fff/g,m=>m==='64'?'26':'currentColor')+(clip?'तुमचे बोलणे ऐका':'काही सांगायचे आहे? बोला');
+  $('rb').innerHTML=MIC;const a=$('ra');a.hidden=!clip;if(a._u)URL.revokeObjectURL(a._u);a._u=null;a.removeAttribute('src');if(clip)a.src=a._u=URL.createObjectURL(clip.blob);
+  $('rt').textContent=msg||(clip?`रेकॉर्ड झाले (${clip.secs} सेकंद). बदलण्यासाठी पुन्हा दाबा`:'दाबा आणि बोला');
+  $('rx').hidden=!(id==='q14'&&c.text);$('rx').value=c.text;$('rw').textContent=clip?'रेकॉर्डिंग काढून टाका':'लिहून सांगा';$('rw').hidden=!clip&&id!=='q14'||!$('rx').hidden;
+}
+$('more').onclick=()=>{hush();recOpen=true;drawRec();$('rec').scrollIntoView({block:'end'})};
+$('rw').onclick=()=>{const id=rid();if(S.cur.clips[id]){delete S.cur.clips[id];save();drawRec()}else{$('rx').hidden=false;$('rw').hidden=true;$('rx').focus()}nextState()};
+$('rx').oninput=()=>{S.cur.text=$('rx').value;save();nextState()};
+$('rb').onclick=async()=>{if(R)return stopRec();if(busy)return;hush();$('ra').pause();busy=true;const id=rid(),c=S.cur;
+  try{const r=await record(MAXS,s=>$('rt').textContent=`ऐकत आहोत… ${Math.max(0,MAXS-s)} सेकंद`,l=>$('rb').style.setProperty('--lv',l));
+    if(S.cur!==c||rid()!==id){r.stop();busy=false;return}
+    $('rb').innerHTML=STOP;$('ra').hidden=true;$('rw').hidden=true;
+    r.fin=r.done.then(x=>{R=null;busy=false;if(S.cur===c){c.clips[id]=x;save();if(rid()===id){drawRec();nextState()}}});R=r;busy=false;nextState()}
+  catch(e){busy=false;console.warn(e);drawRec('मायक्रोफोन सुरू झाला नाही');if(id==='q14'){$('rx').hidden=false;$('rw').hidden=true}}};
+/* ---------- results ---------- */
+let pin='',want='results',DATA=null,lockT;
+const rows=()=>(DATA?.rows||[]).filter(r=>!$('rdept').value||r.d.dept===$('rdept').value);
+let off=0,req=0;
+const dmy=x=>x.split('-').reverse().join('-'),today=()=>iso(new Date());
+function range(){const v=$('rper').value,d=new Date();d.setHours(12,0,0,0);let a,b,l;
+  if(v==='day'){d.setDate(d.getDate()+off);a=b=iso(d);l=(off?'':'Today, ')+dmy(a)}
+  else if(v==='week'){d.setDate(d.getDate()-(d.getDay()+6)%7+7*off);a=iso(d);d.setDate(d.getDate()+6);b=iso(d);l=dmy(a)+' to '+dmy(b)}
+  else if(v==='month'){d.setDate(1);d.setMonth(d.getMonth()+off);a=iso(d);l=d.toLocaleDateString('en-IN',{month:'long',year:'numeric'});d.setMonth(d.getMonth()+1);d.setDate(0);b=iso(d)}
+  else if(v==='year'){const y=d.getFullYear()-(d.getMonth()<6)+off;a=y+'-07-01';b=y+1+'-06-30';l=`${y}-${String(y+1).slice(2)}`}
+  else if(v==='dates'){a=$('pfrom').value||today();b=$('pto').value||today();if(a>b)[a,b]=[b,a];l=dmy(a)+' to '+dmy(b)}
+  else{a='';b='9999';l='All records'}
+  return{a,b,l,v}}
+/* the Google side filters by start date; the end date is applied here */
+async function getData(p){const g=range(),j=await api('results',{pin:p,from:g.a});let no=j.declined;
+  if(g.b<today()){const d=new Date(g.b+'T12:00:00');d.setDate(d.getDate()+1);const late=(await api('results',{pin:p,from:iso(d)})).declined;no=[...no];for(const x of late){const i=no.indexOf(x);if(i>=0)no.splice(i,1)}}
+  return{rows:j.rows.filter(x=>x.day<=g.b),declined:no}}
+function drawPer(){const g=range(),step=!/dates|all/.test(g.v);$('plab').textContent=g.l;$('pprev').hidden=$('pnext').hidden=!step;$('pnext').disabled=off>=0;$('pdates').hidden=g.v!=='dates';$('plab').hidden=g.v==='dates'}
+async function fetchResults(){drawPer();const n=++req;$('rmsg').textContent='Loading…';$('pdf').disabled=$('csv').disabled=true;try{const j=await getData(pin);if(!pin||n!==req)return;DATA=j;$('rmsg').textContent='';$('pdf').disabled=$('csv').disabled=false;results()}catch(e){if(n!==req)return;$('rmsg').textContent=e.message;DATA={rows:[],declined:[]};results();if(/PIN/.test(e.message)){pin='';go(want)}}}
+function relock(){clearTimeout(lockT);if(pin)lockT=setTimeout(()=>{pin='';if(view!=='new')go('new')},600000)}
+for(const x of['click','keydown'])addEventListener(x,relock);
+$('pf').onsubmit=async e=>{e.preventDefault();const v=$('pin').value.trim();if(!v)return;$('pgo').disabled=true;$('perr').textContent='';
+  try{DATA=await getData(v);pin=v;drawPer();go(want)}catch(x){$('perr').textContent=x.message}$('pgo').disabled=false;$('pin').value=''};
+$('rdept').innerHTML='<option value="">All departments</option>'+DEPT.map(d=>`<option>${d}</option>`).join('');
+const row=(l,n,t)=>`<div class="row"><span>${l}</span><b>${t?Math.round(n/t*100):0}% (${n})</b><i style="--w:${t?n/t*100:0}%"></i></div>`;
+const kb=n=>n<1024*1024?Math.round(n/1024)+' KB':(n/1048576).toFixed(1)+' MB';
+function results(){
+  const r=rows(),n=r.length,cnt=(q,k)=>r.filter(x=>x.a[q]===k).length,clips=r.flatMap(x=>Object.values(x.clips)),good=['r2','r3','r4'].reduce((s,k)=>s+cnt('q13',k),0);
+  $('top').innerHTML=[[n,'responses'],[n?Math.round(good/n*100)+'%':'–','rated good or better'],[clips.length,'voice clips'],[kb(clips.reduce((s,c)=>s+c.size,0)),'used by voice clips'],[(DATA?.declined||[]).filter(d=>!$('rdept').value||d===$('rdept').value).length,'did not agree to take part']].map(([a,b])=>`<div><b>${a}</b>${b}</div>`).join('');
+  $('yesno').innerHTML=Q.filter(q=>q.o?.[0]==='yes').map(q=>row(q.id.slice(1)+'. '+q.en,cnt(q.id,'yes'),n)).join('');
+  $('dist').innerHTML=['q13','q8','q5'].map((id,i)=>{const q=Q.find(x=>x.id===id);return`<h3 style="margin-top:${i?26:0}px">${id.slice(1)}. ${q.en}</h3>`+q.o.map(k=>row(EN[k],cnt(id,k),n)).join('')}).join('');
+  const au=(x,k)=>`<button class="btn" data-play="${k}" data-id="${esc(x.id)}">Play</button>`;
+  $('clips').innerHTML=r.flatMap(x=>Object.entries(x.clips).map(([k,c])=>`<div class="clip"><span><b>${esc(x.d.dept)}, ${esc(x.d.ward)}</b>, IPD ${esc(x.d.ipd)}<br>${esc(x.at)}, question ${k.slice(1)}, ${c.secs} sec</span>${au(x,k)}</div>`)).join('')||'<p>No recordings yet. They appear here after a patient speaks and the form is submitted.</p>';
+  $('list').innerHTML=r.map(x=>`<details class="resp" data-id="${esc(x.id)}"><summary><b>${esc(x.d.dept)}, ${esc(x.d.ward)}</b><span>${esc(x.at)}</span><span>${esc(EN[x.a.q13])}</span>${Object.keys(x.clips).length||x.text?'<span style="color:var(--red);font-weight:700">Has a suggestion</span>':''}</summary>
+  ${Object.entries(x.clips).map(([k,c])=>`<div class="clip"><b>Voice, question ${k.slice(1)}</b>${au(x,k)}<span>${c.secs} sec, ${kb(c.size)}</span><button class="btn alt" data-del="${k}">Delete clip</button></div>`).join('')}${x.text?`<p style="margin-bottom:12px"><b>Written:</b> ${esc(x.text)}</p>`:''}
+  <dl><dt>IPD number, age, gender</dt><dd>${esc(x.d.ipd)}, ${esc(x.d.age)}, ${esc(x.d.gender)}</dd><dt>Diagnosis</dt><dd>${esc(x.d.dx)}</dd><dt>1. Days admitted</dt><dd>${daysSince(x.d.adm,x.day)}</dd><dt>2. Days on physiotherapy</dt><dd>${daysSince(x.d.ref,x.day)}</dd>${Q.filter(q=>q.o).map(q=>`<dt>${q.id.slice(1)}. ${q.en}</dt><dd>${EN[x.a[q.id]]||'–'}</dd>`).join('')}<dt>Taken by</dt><dd>${esc(x.d.by)} (${esc(x.d.role)})</dd></dl><button class="btn alt" data-rm style="margin-bottom:16px">Delete this response</button></details>`).join('')||'<p class="note">No responses in this period.</p>';
+}
+$('rdept').onchange=results;$('rper').onchange=()=>{off=0;if($('rper').value==='dates'&&!$('pfrom').value){const d=new Date();d.setDate(1);$('pfrom').value=iso(d);$('pto').value=today()}fetchResults()};
+$('pprev').onclick=()=>{off--;fetchResults()};$('pnext').onclick=()=>{if(off<0){off++;fetchResults()}};$('pfrom').onchange=$('pto').onchange=fetchResults;
+/* printed report: totals only, no IPD number, diagnosis or other patient details */
+$('pdf').onclick=()=>{const r=rows(),n=r.length,g=range(),dep=$('rdept').value,pc=x=>n?Math.round(x/n*100)+'%':'–',no=DATA.declined.filter(d=>!dep||d===dep).length,
+  kind={day:'Daily',week:'Weekly',month:'Monthly',year:'Yearly',dates:'',all:''}[g.v],sug=r.filter(x=>x.text),cl=r.reduce((s,x)=>s+Object.keys(x.clips).length,0);
+  $('rep').innerHTML=`<div class="logos"><img src="logo-foundation.png" alt=""><div><p>Dr. Vithalrao Vikhe Patil Foundation's</p><p><b>College of Physiotherapy, Ahilyanagar</b></p></div><img src="logo-college.png" alt=""></div>
+  <h2>${kind} Patient Feedback Report (IPD)</h2><p><b>Period:</b> ${esc(g.l)}${/month|year/.test(g.v)?` (${dmy(g.a)} to ${dmy(g.b)})`:''}<br><b>Department:</b> ${dep||'All departments'}<br><b>Responses:</b> ${n} &nbsp; <b>Did not agree to take part:</b> ${no} &nbsp; <b>Voice recordings:</b> ${cl}</p>
+  ${dep?'':`<table><tr><th>Department</th><th>Responses</th><th>Rated good or better</th></tr>${DEPT.map(d=>{const t=r.filter(x=>x.d.dept===d),k=t.filter(x=>/r[234]/.test(x.a.q13)).length;return`<tr><td>${d}</td><td>${t.length}</td><td>${t.length?Math.round(k/t.length*100)+'%':'–'}</td></tr>`}).join('')}</table>`}
+  <table><tr><th>Question</th><th>Answers: number (percentage)</th></tr>${Q.filter(q=>q.o).map(q=>`<tr><td>${q.id.slice(1)}. ${q.en}</td><td>${q.o.map(k=>{const c=r.filter(x=>x.a[q.id]===k).length;return`${EN[k]}: <b>${c}</b> (${pc(c)})`}).join('<br>')}</td></tr>`).join('')}</table>
+  <h3>Written suggestions</h3>${sug.length?'<ul>'+sug.map(x=>`<li>${esc(x.d.dept)}: ${esc(x.text)}</li>`).join('')+'</ul>':'<p>None in this period.</p>'}${cl?'<p>Spoken suggestions can be heard in the app under Results.</p>':''}
+  <div class="sign"><span>Prepared by</span><span>HOD</span><span>Principal</span></div>`;
+  const t=document.title;document.title=`Patient feedback report ${g.l}${dep?' '+dep:''}`;const imgs=[...$('rep').querySelectorAll('img')].map(i=>i.decode().catch(()=>{}));Promise.all(imgs).then(()=>{window.print();document.title=t})};
+async function playClip(b){const box=b.parentNode;b.disabled=true;b.textContent='Loading…';try{const j=await api('clip',{pin,id:b.dataset.id,q:b.dataset.play});const a=document.createElement('audio');a.controls=true;a.src=URL.createObjectURL(toBlob(j));b.replaceWith(a);a.play().catch(()=>{})}catch(e){b.textContent=e.message;b.disabled=false}}
+$('clips').onclick=e=>{const b=e.target.closest('[data-play]');if(b)playClip(b)};
+$('list').onclick=async e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.play)return playClip(b);if(!b._sure){b._sure=1;b.textContent='Press again to delete';return}
+  const id=b.closest('.resp').dataset.id;b.disabled=true;b.textContent='Deleting…';try{await('rm'in b.dataset?api('delResponse',{pin,id}):api('delClip',{pin,id,q:b.dataset.del}));await fetchResults()}catch(x){b.textContent=x.message;b.disabled=false}};
+$('csv').onclick=async()=>{const c=v=>{v=String(v??'');if(/^[=+\-@]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'};
+  const h=['Date','Department','Ward','IPD number','Age','Gender','Diagnosis','Admitted on','Physio started','1. Days admitted','2. Days on physiotherapy',...Q.map(q=>q.id.slice(1)+'. '+q.en),'Voice clips','Taken by','Role'];
+  const data='\ufeff'+[h,...rows().map(x=>[x.day,x.d.dept,x.d.ward,x.d.ipd,x.d.age,x.d.gender,x.d.dx,x.d.adm,x.d.ref,daysSince(x.d.adm,x.day),daysSince(x.d.ref,x.day),...Q.map(q=>q.o?EN[x.a[q.id]]:x.text),Object.keys(x.clips).length,x.d.by,x.d.role])].map(r=>r.map(c).join(',')).join('\r\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'text/csv'}));a.download=`Patient feedback ${range().l}${$('rdept').value?' '+$('rdept').value:''}.csv`;a.click()};
+/* ---------- question voices ---------- */
+function voices(){F&&document.querySelectorAll('[name=voice]').forEach(r=>r.checked=r.value.toLowerCase()===S.cfg.voice);
+  $('vlist').innerHTML=LINES.map(([k,t])=>`<div class="vl" data-k="${k}"><span>${t}${S.own[k]?' <b style="color:var(--red)">(your recording)</b>':''}</span><div class="bar"><button class="btn" data-a="play">Play</button><button class="btn alt" data-a="rec">Record</button>${S.own[k]?'<button class="btn alt" data-a="undo">Use generated</button>':''}</div></div>`).join('')}
+$('voice').onchange=async e=>{S.cfg.voice=e.target.value.toLowerCase();save();speak(['q3']);try{await api('setVoice',{pin,voice:S.cfg.voice});$('verr').textContent=''}catch(x){$('verr').textContent=x.message}};
+$('vlist').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const k=b.closest('.vl').dataset.k,a=b.dataset.a;$('verr').textContent='';
+  if(R){if(a==='rec')stopRec();return}
+  if(a==='play')speak([k]);else if(a==='undo'){b.disabled=true;try{await api('delVoice',{pin,key:k});delete S.own[k];delete S.cfg.own[k];save();voices()}catch(x){$('verr').textContent=x.message;b.disabled=false}}
+  else if(!busy){busy=true;hush();try{const r=await record(40,s=>b.textContent=`Stop (${s} s)`);b.classList.replace('alt','red');b.textContent='Stop (0 s)';r.fin=r.done.then(async x=>{R=null;b.textContent='Saving…';b.disabled=true;try{const j=await api('saveVoice',{pin,key:k,mime:x.blob.type,data:await b64(x.blob)});S.own[k]={v:j.version,blob:x.blob};S.cfg.own[k]=j.version;save()}catch(z){$('verr').textContent='Not saved. '+z.message;$('verr').scrollIntoView({block:'center'})}if(view==='voices')voices();document.querySelector(`.vl[data-k=${k}] button`)?.focus()});R=r}catch(x){$('verr').textContent=micErr(x);$('verr').scrollIntoView({block:'center'})}busy=false}};
+/* ---------- start ---------- */
+function go(v){hush();stopRec();if(v==='new'){pin='';DATA=null;$('list').innerHTML=$('clips').innerHTML=''}else want=v;view=v;const see=v!=='new'&&!pin?'pin':v;for(const x of['new','results','voices','pin'])$('v-'+x).hidden=x!==see;document.querySelectorAll('#nav button').forEach(b=>b.dataset.v===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));$('perr').textContent='';if(see==='pin')$('pin').focus();if(see==='results')DATA?results():fetchResults();if(see==='voices')voices()}
+$('nav').onclick=e=>{const v=e.target.dataset?.v;if(v)go(v)};
+who();go('new');showDays();
+(async()=>{idb=await open();await load();if(S.cur)S.cur.clips??={};fill(S.draft||{});who();drawWards();go('new');if(S.cur)patient();getV(S.cfg.voice);pend();flush();config()})();
+}
+</script>
+</body>
+</html>
